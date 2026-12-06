@@ -1,0 +1,137 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function chatData(chatId) {
+      return get(/databases/$(database)/documents/chats/$(chatId)).data;
+    }
+
+    function isMember(chatId) {
+      return signedIn() && request.auth.uid in chatData(chatId).memberIds;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /publicProfiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /usernames/{name} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    match /calls/{callId} {
+      allow read, update, delete: if signedIn()
+        && (request.auth.uid == resource.data.callerId || request.auth.uid == resource.data.calleeId);
+      allow create: if signedIn()
+        && request.auth.uid == request.resource.data.callerId
+        && request.auth.uid in [request.resource.data.callerId, request.resource.data.calleeId];
+    }
+
+    match /stickerPacks/{packId} {
+      allow read: if signedIn() && (
+        request.auth.uid == resource.data.ownerId ||
+        request.auth.uid in resource.data.sharedWith
+      );
+      allow create: if signedIn() && request.auth.uid == request.resource.data.ownerId;
+      allow update, delete: if signedIn() && request.auth.uid == resource.data.ownerId;
+    }
+
+    match /chats/{chatId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.memberIds
+        && request.resource.data.memberIds.size() >= 1;
+      allow update: if signedIn() && request.auth.uid in resource.data.memberIds && (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'lastMessage', 'updatedAt', 'unread', 'lastRead', 'typing',
+          'pinned', 'muted', 'pinnedMessage', 'pinnedMessages'
+        ]) ||
+        (
+          request.auth.uid == resource.data.createdBy &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title', 'avatar_url', 'description', 'username', 'updatedAt',
+            'lastMessage', 'unread', 'lastRead', 'typing', 'pinned',
+            'muted', 'pinnedMessage', 'pinnedMessages'
+          ])
+        )
+      );
+      allow delete: if signedIn() && request.auth.uid in resource.data.memberIds;
+
+      match /messages/{messageId} {
+        allow read: if isMember(chatId);
+        allow create: if isMember(chatId) && (
+          request.auth.uid == request.resource.data.senderId ||
+          (request.resource.data.keys().hasAny(['call'])
+            && request.auth.uid in [request.resource.data.call.callerId, request.resource.data.call.calleeId])
+        );
+        allow update: if isMember(chatId) && (
+          (
+            request.auth.uid == resource.data.senderId &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'content', 'edited', 'editedAt'
+            ])
+          ) ||
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'reactions', 'reactionUsers'
+          ])
+        );
+        allow delete: if isMember(chatId) && (
+          request.auth.uid == resource.data.senderId ||
+          request.auth.uid == chatData(chatId).createdBy
+        );
+      }
+    }
+
+    // ---------------------------------------------------------- HonorTech ----
+
+    function isHtAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/ht_admins/$(request.auth.uid));
+    }
+
+    match /ht_files/{fileId} {
+      allow read: if true;
+      allow create, delete: if isHtAdmin();
+      allow update: if isHtAdmin()
+        || (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['downloads'])
+          && request.resource.data.downloads == resource.data.downloads + 1
+        );
+    }
+
+    match /ht_meta/{docId} {
+      allow read: if true;
+      allow write: if isHtAdmin();
+    }
+
+    match /ht_admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /ht_users/{uid} {
+      allow read, write: if isHtAdmin();
+    }
+
+    match /ht_backup/{docId} {
+      allow read, write: if isHtAdmin();
+    }
+  }
+}

@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+data/
+.git/
+.gitignore
+.idea/
+.firebase/
+DEPLOY.md
+README.md
+FIREBASE.md
+RENDER.md
+run.bat
+run_web.bat

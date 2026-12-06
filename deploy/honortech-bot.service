@@ -1,0 +1,13 @@
+[Unit]
+Description=HonorTech bot
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/honortech-bot
+ExecStart=/home/ubuntu/honortech-bot/.venv/bin/python bot.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

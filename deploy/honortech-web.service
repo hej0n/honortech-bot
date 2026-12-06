@@ -1,0 +1,13 @@
+[Unit]
+Description=HonorTech web
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/honortech-bot
+ExecStart=/home/ubuntu/honortech-bot/.venv/bin/uvicorn web:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
