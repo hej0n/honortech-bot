@@ -682,6 +682,9 @@ const backend = {
 function parseRoute() {
   const raw = (window.location.hash || "").replace(/^#/, "");
   const parts = raw.split("/").filter(Boolean);
+  if (!raw && new URLSearchParams(window.location.search).get("admin") === "1") {
+    return { name: "admin" };
+  }
   if (parts[0] === "section" && parts[1]) {
     return { name: "section", key: decodeURIComponent(parts[1]) };
   }

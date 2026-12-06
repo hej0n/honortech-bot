@@ -316,27 +316,37 @@ def support_failed_kb() -> InlineKeyboardMarkup:
 
 
 def admin_panel_kb() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
+    rows: list[list[InlineKeyboardButton]] = [
+        [
+            button(
+                "Добавить файл",
+                callback_data="admin:add",
+                style=STYLE_SUCCESS,
+                emoji="➕",
+            )
+        ],
+        [
+            button(
+                "Управление файлами",
+                callback_data="admin:manage",
+                style=STYLE_PRIMARY,
+                emoji="🗂️",
+            )
+        ],
+    ]
+    if CONFIG.webapp_url:
+        rows.append(
             [
                 button(
-                    "Добавить файл",
-                    callback_data="admin:add",
+                    "Админка сайта",
+                    web_app=f"{CONFIG.webapp_url.rstrip('/')}?admin=1",
                     style=STYLE_SUCCESS,
-                    emoji="➕",
+                    emoji="🌐",
                 )
-            ],
-            [
-                button(
-                    "Управление файлами",
-                    callback_data="admin:manage",
-                    style=STYLE_PRIMARY,
-                    emoji="🗂️",
-                )
-            ],
-            [button("В главное меню", callback_data="menu", emoji="🏠")],
-        ]
-    )
+            ]
+        )
+    rows.append([button("В главное меню", callback_data="menu", emoji="🏠")])
+    return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
 def admin_cancel_kb(*, skip: str | None = None) -> InlineKeyboardMarkup:
