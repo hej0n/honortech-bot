@@ -31,16 +31,18 @@ Hugging Face Docker Spaces стали платными, поэтому выбр�
 
 ## Шаг 2. Создай сервис через Blueprint
 
-1. Зарегистрируйся на <https://render.com> (можно через GitHub).
-2. **New** → **Blueprint**.
-3. Подключи GitHub и выбери репозиторий `hej0n/honortech-bot`.
-4. Render прочитает `render.yaml` и создаст сервис `honortech-bot`
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/hej0n/honortech-bot)
+
+1. Нажми кнопку выше или открой
+   <https://render.com/deploy?repo=https://github.com/hej0n/honortech-bot>.
+2. Войди через GitHub.
+3. Render прочитает `render.yaml` и создаст сервис `honortech-bot`
    на бесплатном плане.
-5. Заполни секреты, которые попросит Render:
+4. Заполни секреты, которые попросит Render:
    - `BOT_TOKEN`
    - `FIREBASE_ADMIN_PASSWORD`
    - `WEB_ADMIN_PASSWORD` (можно оставить пустым, если локальная админка не нужна)
-6. Нажми **Apply** / **Create**.
+5. Нажми **Apply** / **Create**.
 
 Первый билд занимает 2–5 минут.
 
