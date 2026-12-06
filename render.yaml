@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: honortech-bot
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: WEBAPP_URL
+        value: https://honortech.web.app
+      - key: FIREBASE_PROJECT_ID
+        value: burmalgram-chat-2026
+      - key: FIREBASE_ADMIN_EMAIL
+        value: admin@honortech.app
+      - key: FIREBASE_API_KEY
+        value: AIzaSyDIEmHMouQx5L3ucBtjVE4MCDlmZRdsIJQ
+      - key: CLOUDINARY_CLOUD_NAME
+        value: vocbhqrv
+      - key: CLOUDINARY_UPLOAD_PRESET
+        value: burmalgram_unsigned
+      - key: SUPPORT_USERNAME
+        value: what0007
+      - key: BOT_USERNAME
+        value: HonorTechBot
+      - key: ADMIN_IDS
+        value: "8678715885,7147214493"
+      - key: SUPPORT_ID
+        value: "7147214493"
+      - key: BOT_TOKEN
+        sync: false
+      - key: FIREBASE_ADMIN_PASSWORD
+        sync: false
+      - key: WEB_ADMIN_PASSWORD
+        sync: false

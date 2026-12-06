@@ -26,61 +26,45 @@ Hugging Face Docker Spaces стали платными, поэтому выбр�
 
 ## Шаг 1. Репозиторий на GitHub
 
-Если репозитория ещё нет:
+Репозиторий уже создан: **https://github.com/hej0n/honortech-bot** (public).
+В нём нет `.env`, `data/` и токенов — только код.
 
-1. Открой <https://github.com/new>.
-2. Имя: `honortech-bot`.
-3. Public (для бесплатного Render проще всего) или Private.
-4. **Не** добавляй README и `.gitignore` — они уже есть в проекте.
-5. Загрузи проект. Если установлен Git:
-
-```bat
-cd C:\Users\bur14\PycharmProjects\PythonProject9
-git init
-git add .
-git commit -m "HonorTech bot"
-git branch -M main
-git remote add origin https://github.com/ТВОЙ_ЛОГИН/honortech-bot.git
-git push -u origin main
-```
-
-`.env`, `.venv`, `data/` и логи в репозиторий не попадут — они в
-`.gitignore`.
-
-## Шаг 2. Создай сервис в Render
+## Шаг 2. Создай сервис через Blueprint
 
 1. Зарегистрируйся на <https://render.com> (можно через GitHub).
-2. **New** → **Web Service**.
-3. Выбери репозиторий `honortech-bot`.
-4. Runtime: **Docker** (Render сам найдёт `Dockerfile`).
-5. Instance type: **Free**.
-6. Region — любой ближайший (Frankfurt).
-7. **Create Web Service**.
+2. **New** → **Blueprint**.
+3. Подключи GitHub и выбери репозиторий `hej0n/honortech-bot`.
+4. Render прочитает `render.yaml` и создаст сервис `honortech-bot`
+   на бесплатном плане.
+5. Заполни секреты, которые попросит Render:
+   - `BOT_TOKEN`
+   - `FIREBASE_ADMIN_PASSWORD`
+   - `WEB_ADMIN_PASSWORD` (можно оставить пустым, если локальная админка не нужна)
+6. Нажми **Apply** / **Create**.
 
 Первый билд занимает 2–5 минут.
 
 ## Шаг 3. Переменные окружения
 
-Render → сервис → **Environment** → **Add Environment Variable**.
-Добавь те же значения, что в локальном `.env`:
+Остальные переменные `render.yaml` уже прописал:
 
 ```text
-BOT_TOKEN
-ADMIN_IDS
-SUPPORT_ID
-SUPPORT_USERNAME
-BOT_USERNAME
 WEBAPP_URL=https://honortech.web.app
-WEB_ADMIN_PASSWORD
-FIREBASE_API_KEY
-FIREBASE_PROJECT_ID
-FIREBASE_ADMIN_EMAIL
-FIREBASE_ADMIN_PASSWORD
-CLOUDINARY_CLOUD_NAME
-CLOUDINARY_UPLOAD_PRESET
+FIREBASE_PROJECT_ID=burmalgram-chat-2026
+FIREBASE_ADMIN_EMAIL=admin@honortech.app
+FIREBASE_API_KEY=...
+CLOUDINARY_CLOUD_NAME=vocbhqrv
+CLOUDINARY_UPLOAD_PRESET=burmalgram_unsigned
+SUPPORT_USERNAME=what0007
+BOT_USERNAME=HonorTechBot
+ADMIN_IDS=8678715885,7147214493
+SUPPORT_ID=7147214493
 ```
 
-После добавления Render перезапустит сервис.
+Если создаёшь сервис вручную (**New → Web Service → Public Git
+Repository**), добавь эти переменные и секреты сам.
+
+После добавления секретов Render перезапустит сервис.
 
 ## Шаг 4. Проверка
 
